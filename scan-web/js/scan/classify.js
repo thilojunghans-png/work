@@ -103,12 +103,18 @@ export function suggest(text) {
   return { category, date, sender, amount, title };
 }
 
-/** Dateiname für Teilen und „In Dateien sichern“: „2026-12-19 Rechnung Telekom.pdf“. */
+/**
+ * Dateiname passend zur Mac-Ablage: „JJJJ-MM-TT_Firma_Betreff.pdf“,
+ * z. B. „2026-11-03_Stadtwerke Musterstadt GmbH_Rechnung.pdf“. Ohne Absender: „JJJJ-MM-TT_Titel.pdf“.
+ */
 export function fileName(doc) {
-  const base = `${doc.date || isoDate(doc.createdAt || Date.now())} ${doc.title || 'Scan'}`
-    .replace(/[\\/:*?"<>|]+/g, '-')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 100);
-  return `${base}.pdf`;
+  const clean = (s) => String(s || '').replace(/[\\/:*?"<>|_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const date = doc.date || isoDate(doc.createdAt || Date.now());
+  const sender = clean(doc.sender);
+  let subject = clean(doc.title);
+  if (sender && subject.toLowerCase().includes(sender.toLowerCase())) {
+    subject = clean(subject.replace(new RegExp(sender.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), ''));
+  }
+  const parts = [date, sender, subject || (sender ? '' : 'Scan')].filter(Boolean);
+  return `${parts.join('_').slice(0, 110)}.pdf`;
 }

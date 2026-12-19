@@ -17,7 +17,7 @@ Text erkennen und als durchsuchbare PDF ablegen. Läuft ohne Server und Konto, a
 | **Automatische Angaben** | Vorschlag für Kategorie, Datum, Absender, Betrag und Titel aus dem erkannten Text |
 | **PDF** | Eigene PDF-Erzeugung mit unsichtbarer Textebene: die PDF ist durchsuchbar und Text lässt sich kopieren |
 | **Ablage** | Liste mit Volltextsuche, Kategorien als Filter, Detailansicht, Bearbeiten, Löschen |
-| **In Dateien sichern** | Teilen-Menü von iOS, z. B. „In Dateien sichern“ → iCloud Drive. Dateiname: `2026-11-03 Rechnung Stadtwerke.pdf` |
+| **In Dateien sichern** | Teilen-Menü von iOS, z. B. „In Dateien sichern“ → iCloud Drive. Dateiname: `2026-11-03_Stadtwerke_Rechnung.pdf (Schema wie die Mac-Ablage: JJJJ-MM-TT_Firma_Betreff)` |
 | **Backup** | Alle Dokumente als eine Datei exportieren und wiederherstellen |
 
 ## Auf dem iPhone nutzen
@@ -30,17 +30,17 @@ Text erkennen und als durchsuchbare PDF ablegen. Läuft ohne Server und Konto, a
 
 Reines HTML/CSS/JavaScript ohne Build-Schritt.
 
-- **GitHub Pages:** *Settings → Pages → Deploy from branch*. Die App liegt dann unter `…github.io/work/scan-app/`.
+- **GitHub Pages:** *Settings → Pages → Deploy from branch*. Die App liegt dann unter `…github.io/work/scan-web/`.
   Für private Repositories braucht GitHub Pages einen kostenpflichtigen Plan.
-- **Alternativ:** Ordner `scan-app/` auf Netlify, Cloudflare Pages o. Ä. hochladen.
-- **Lokal testen:** `cd scan-app && python3 -m http.server 8090` und `http://localhost:8090` öffnen.
+- **Alternativ:** Ordner `scan-web/` auf Netlify, Cloudflare Pages o. Ä. hochladen.
+- **Lokal testen:** `cd scan-web && python3 -m http.server 8090` und `http://localhost:8090` öffnen.
 
 Nach Änderungen an Dateien die Versionsnummer `CACHE` in `sw.js` erhöhen.
 
 ## Aufbau
 
 ```
-scan-app/
+scan-web/
 ├── index.html, styles.css, manifest.webmanifest, sw.js, icons/
 ├── js/
 │   ├── app.js            Routing und Aktionen
