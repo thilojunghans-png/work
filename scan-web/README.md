@@ -17,7 +17,7 @@ Text erkennen und als durchsuchbare PDF ablegen. Läuft ohne Server und Konto, a
 | **Automatische Angaben** | Vorschlag für Kategorie, Datum, Absender, Betrag und Titel aus dem erkannten Text |
 | **PDF** | Eigene PDF-Erzeugung mit unsichtbarer Textebene: die PDF ist durchsuchbar und Text lässt sich kopieren |
 | **Ablage** | Liste mit Volltextsuche, Kategorien als Filter, Detailansicht, Bearbeiten, Löschen |
-| **In Dateien sichern** | Teilen-Menü von iOS, z. B. „In Dateien sichern“ → iCloud Drive. Dateiname: `2026-11-03_Stadtwerke_Rechnung.pdf (Schema wie die Mac-Ablage: JJJJ-MM-TT_Firma_Betreff)` |
+| **In Dateien sichern** | Teilen-Menü von iOS, z. B. „In Dateien sichern“ → iCloud Drive. Dateiname wie in der Mac-Ablage: `JJJJ-MM-TT_Firma_Betreff.pdf` |
 | **Backup** | Alle Dokumente als eine Datei exportieren und wiederherstellen |
 
 ## Auf dem iPhone nutzen
