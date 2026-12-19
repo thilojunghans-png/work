@@ -8,14 +8,20 @@ import { buildPdf } from './scan/pdf.js';
 
 // ---------- Einstellungen ----------
 
+let cached = { ...SETTINGS_DEFAULTS };
 export async function getSettings() {
-  return { ...SETTINGS_DEFAULTS, ...(await db.getMeta('settings', {})) };
+  cached = { ...SETTINGS_DEFAULTS, ...(await db.getMeta('settings', {})) };
+  return cached;
 }
+/** Zuletzt geladene Einstellungen ohne Warten (wichtig, um eine Nutzergeste nicht zu verlieren). */
+export const settingsNow = () => cached;
 export async function saveSettings(patch) {
   const s = { ...(await getSettings()), ...patch };
   await db.setMeta('settings', s);
+  cached = s;
   return s;
 }
+getSettings().catch(() => {});
 
 const quality = (s) => QUALITY[s.quality] || QUALITY.standard;
 const bin = async (blob) => ({ type: blob.type, data: await blob.arrayBuffer() });
