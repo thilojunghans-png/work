@@ -159,6 +159,8 @@ export async function setDocOcr(doc, ocr) {
   return updateDoc(doc, { text: ocr.map((o) => o?.text || '').join('\n\n').trim(), ocr: true }, { rebuildPdf: true });
 }
 
+export const markSaved = (doc) => updateDoc(doc, { savedAt: Date.now() });
+
 export async function deleteDoc(doc) {
   for (const p of doc.pages) await delBlob(p.blobId);
   await delBlob(doc.pdfId);

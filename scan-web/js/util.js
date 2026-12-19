@@ -101,16 +101,19 @@ export function pickFiles({ accept = '', multiple = true, capture = '' } = {}) {
 }
 
 // Teilen-Dialog (iOS: „In Dateien sichern“) – sonst klassischer Download.
-export async function shareOrDownload(blob, filename) {
+// Liefert 'shared', 'cancel', 'blocked' (keine Nutzergeste mehr) oder 'download'.
+export async function shareOrDownload(blob, filename, { fallback = true } = {}) {
   const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: filename });
-      return;
+      await navigator.share({ files: [file] });
+      return 'shared';
     } catch (e) {
-      if (e.name === 'AbortError') return;
+      if (e.name === 'AbortError') return 'cancel';
+      if (e.name === 'NotAllowedError' && !fallback) return 'blocked';
     }
   }
+  if (!fallback) return 'blocked';
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = filename;
@@ -120,6 +123,7 @@ export async function shareOrDownload(blob, filename) {
     URL.revokeObjectURL(a.href);
     a.remove();
   }, 4000);
+  return 'download';
 }
 
 // Objekt-URLs der aktuellen Ansicht – werden beim Neuzeichnen freigegeben.

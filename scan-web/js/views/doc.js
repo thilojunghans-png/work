@@ -3,7 +3,7 @@ import { esc, fmtDate, fmtDateTime, fmtSize, fmtEUR, viewUrl, toast, shareOrDown
 import { icon } from '../icons.js';
 import { catById } from '../config.js';
 import { formDialog, openViewer } from '../ui.js';
-import { getDoc, getPdf, getPageImage, updateDoc, deleteDoc, setDocOcr } from '../store.js';
+import { getDoc, getPdf, getPageImage, updateDoc, deleteDoc, setDocOcr, markSaved } from '../store.js';
 import { fileName } from '../scan/classify.js';
 import { kv, empty } from './common.js';
 import { runOcr, metaFields, readTags } from './scan.js';
@@ -25,9 +25,11 @@ export async function render(params) {
     back: '#/home',
     tab: 'home',
     html: `
-      ${isNew ? `<div class="notice">${icon('check')}<span>Gespeichert. Mit <b>Teilen → „In Dateien sichern“</b> legst du die PDF zusätzlich in iCloud Drive ab.</span></div>` : ''}
+      ${doc.savedAt
+        ? `<div class="notice">${icon('cloud')}<span>In iCloud abgelegt am ${esc(fmtDateTime(doc.savedAt))}.</span></div>`
+        : `<div class="notice${isNew ? '' : ' warn'}">${icon(isNew ? 'check' : 'cloud')}<span>${isNew ? 'In der App gespeichert. ' : ''}Noch nicht in iCloud. Tippe auf <b>In iCloud ablegen</b> und wähle deinen Kurzbefehl <b>„In Ablage sichern“</b> (Einrichtung unter <a href="#/icloud">Mehr → iCloud-Ablage</a>).</span></div>`}
       <div class="doc-actions">
-        <button type="button" class="btn primary" data-action="share-pdf" data-id="${esc(doc.id)}">${icon('share')} Teilen / In Dateien sichern</button>
+        <button type="button" class="btn primary" data-action="share-pdf" data-id="${esc(doc.id)}">${icon('cloud')} In iCloud ablegen</button>
         <button type="button" class="btn" data-action="view-pdf" data-id="${esc(doc.id)}">${icon('eye')} PDF ansehen</button>
       </div>
       <div class="page-strip" data-id="${esc(doc.id)}">${imgs.join('')}</div>
@@ -60,8 +62,10 @@ const currentId = () => new URLSearchParams(location.hash.split('?')[1] || '').g
 export const actions = {
   async 'share-pdf'(el) {
     const doc = await getDoc(el.dataset.id);
-    await shareOrDownload(await getPdf(doc), fileName(doc));
-    return false;
+    const r = await shareOrDownload(await getPdf(doc), fileName(doc));
+    if (r !== 'shared') return false;
+    await markSaved(doc);
+    toast('Abgelegt');
   },
   async 'view-pdf'(el) {
     const doc = await getDoc(el.dataset.id);

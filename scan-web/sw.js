@@ -1,5 +1,5 @@
 // Offline-Cache: App-Shell beim Installieren, Texterkennung (ca. 5 MB) beim ersten Gebrauch.
-const CACHE = 'scan-ablage-v1';
+const CACHE = 'scan-ablage-v2';
 const ASSETS = [
   './',
   './index.html',
