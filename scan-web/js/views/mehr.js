@@ -31,12 +31,12 @@ export async function render() {
         <ul class="list compact settings">
           <li class="row"><span class="grow"><strong>Texterkennung</strong><small>Text erkennen, Angaben vorschlagen, PDF durchsuchbar machen</small></span>${toggle('ocr', s.ocr)}</li>
           <li class="row"><span class="grow"><strong>Rand automatisch erkennen</strong><small>Ecken des Blatts beim Zuschneiden vorschlagen</small></span>${toggle('autoDetect', s.autoDetect)}</li>
-          <li class="row"><span class="grow"><strong>Nach dem Ablegen teilen</strong><small>Öffnet direkt das Teilen-Menü für die iCloud-Ablage</small></span>${toggle('autoShare', s.autoShare)}</li>
+          <li class="row"><span class="grow"><strong>Beim Ablegen</strong><small>Was nach dem Tipp auf „Ablegen“ passiert</small></span>${select('saveMode', s.saveMode, [['shortcut', 'Direkt in iCloud'], ['share', 'Teilen-Menü'], ['app', 'Nur in der App']])}</li>
           <li class="row"><span class="grow"><strong>Standardfilter</strong></span>${select('filter', s.filter, FILTERS.map((f) => [f.id, f.label]))}</li>
           <li class="row"><span class="grow"><strong>PDF-Qualität</strong><small>Gilt für neue Scans</small></span>${select('quality', s.quality, Object.entries(QUALITY).map(([k, q]) => [k, q.label]))}</li>
         </ul>
       </section>
-      <a class="card tap row-between" href="#/icloud"><span><strong>iCloud-Ablage einrichten</strong><br><small class="muted">Kurzbefehl, der jede PDF direkt in deinen Ordner legt</small></span>${icon('right', 'chev')}</a>
+      <a class="card tap row-between" href="#/icloud"><span><strong>iCloud-Ablage einrichten</strong><br><small class="muted">Einmalig den Kurzbefehl „Scan ablegen“ anlegen</small></span>${icon('right', 'chev')}</a>
       <section class="card">
         <div class="card-head"><h3>Daten &amp; Backup</h3></div>
         <p class="muted small">${docs.length} ${docs.length === 1 ? 'Dokument' : 'Dokumente'}${storage ? ` · ${esc(storage)}` : ''}${persisted ? ' · dauerhaft gespeichert' : ''}. Alles liegt nur auf diesem Gerät.</p>
@@ -54,7 +54,7 @@ export async function render() {
           <li><b>Ablegen</b>: Die App erkennt Text, Datum, Absender, Betrag und Kategorie und schlägt einen Titel vor.</li>
           <li><b>In Dateien sichern</b>: Im Dokument auf „Teilen“ tippen und „In Dateien sichern“ wählen, z. B. iCloud Drive.</li>
         </ol>
-        <p class="muted small">${esc(APP_NAME)} · Version 0.2 · Texterkennung mit Tesseract.js, läuft offline auf dem Gerät.</p>
+        <p class="muted small">${esc(APP_NAME)} · Version 0.3 · Texterkennung mit Tesseract.js, läuft offline auf dem Gerät.</p>
       </section>`,
   };
 }
@@ -87,28 +87,27 @@ export function renderIcloud() {
     back: '#/mehr',
     tab: 'mehr',
     html: `
-      <div class="notice">${icon('info')}<span>Eine Web App darf nicht selbst in iCloud Drive schreiben. Ein Kurzbefehl übernimmt das: Er erscheint im Teilen-Menü und legt die PDF ohne Rückfrage in deinem Ordner ab. Die Einrichtung ist einmalig.</span></div>
+      <div class="notice">${icon('info')}<span>iOS lässt Web Apps nicht selbst in iCloud Drive schreiben. Darum übernimmt ein Kurzbefehl das Speichern: Beim Tipp auf <b>Ablegen</b> startet die App ihn, er legt die PDF ohne Rückfrage in deinen Ordner. Die Einrichtung ist einmalig.</span></div>
       <section class="card prose">
-        <div class="card-head"><h3>1. Kurzbefehl anlegen</h3></div>
+        <div class="card-head"><h3>Kurzbefehl „Scan ablegen“ anlegen</h3></div>
         <ol>
-          <li>App <b>Kurzbefehle</b> öffnen, oben rechts auf <b>+</b> tippen.</li>
-          <li>Oben auf den Namen tippen → <b>Umbenennen</b> → „In Ablage sichern“.</li>
-          <li><b>Aktion hinzufügen</b> → nach <b>„Datei sichern“</b> suchen und antippen.</li>
-          <li>In der Aktion auf den Pfeil <b>›</b> tippen und <b>„Fragen, wo gesichert werden soll“ ausschalten</b>.</li>
-          <li>Bei <b>Ziel</b> deinen Ordner wählen, z. B. <i>iCloud Drive › Ablage</i> (der Ordner deiner Mac-Ablage).</li>
-          <li><b>„Überschreiben“ ausgeschaltet</b> lassen, dann wird nie eine Datei ersetzt.</li>
-          <li>Unten auf das <b>ⓘ</b> tippen → <b>„Im Share-Sheet anzeigen“</b> einschalten. Bei Typen reicht <b>Dateien</b> bzw. <b>PDFs</b>.</li>
-          <li>Oben steht nun „Kurzbefehleingabe“ als Eingabe von „Datei sichern“. Fertig.</li>
+          <li>App <b>Kurzbefehle</b> öffnen, oben rechts <b>+</b>. Oben auf den Namen tippen → <b>Umbenennen</b> → genau <b>Scan ablegen</b>.</li>
+          <li>Aktion <b>„Zwischenablage abrufen“</b> hinzufügen.</li>
+          <li>Aktion <b>„Base64“</b> suchen und hinzufügen, dann in der Aktion <b>Codieren</b> auf <b>Decodieren</b> umstellen.</li>
+          <li>Aktion <b>„Name festlegen“</b> hinzufügen. Beim Namen die Variable <b>Kurzbefehleingabe</b> einsetzen. Über den Pfeil <b>›</b> „Dateierweiterung nicht anzeigen“ ausgeschaltet lassen.</li>
+          <li>Aktion <b>„Datei sichern“</b> hinzufügen. Über den Pfeil <b>›</b> <b>„Fragen, wo gesichert werden soll“ ausschalten</b> und als Ziel deinen Ordner wählen, z. B. <i>iCloud Drive › Ablage</i>. „Überschreiben“ aus lassen.</li>
+          <li>Optional: <b>„Mitteilung anzeigen“</b> mit „Abgelegt“, dann siehst du die Bestätigung.</li>
         </ol>
+        <p class="muted small">Die App übergibt den Dateinamen (JJJJ-MM-TT_Firma_Betreff) und legt die PDF dafür kurz in die Zwischenablage.</p>
       </section>
       <section class="card prose">
-        <div class="card-head"><h3>2. So legst du ab</h3></div>
+        <div class="card-head"><h3>So legst du ab</h3></div>
         <ol>
-          <li>Nach dem Scannen auf <b>Ablegen</b> tippen. Das Teilen-Menü öffnet sich direkt.</li>
-          <li><b>„In Ablage sichern“</b> wählen. Die PDF liegt als <i>JJJJ-MM-TT_Firma_Betreff.pdf</i> in deinem Ordner.</li>
-          <li>Tipp: Im Teilen-Menü ganz unten <b>Aktionen bearbeiten</b> → den Kurzbefehl zu den Favoriten, dann steht er oben.</li>
+          <li>Nach dem Scannen auf <b>Ablegen</b> tippen.</li>
+          <li>Die Kurzbefehle-App öffnet sich kurz und sichert die PDF. Beim ersten Mal fragt iOS einmalig, ob der Kurzbefehl die Zwischenablage lesen darf: <b>Immer erlauben</b>.</li>
+          <li>Oben links über <b>◀ Scan Ablage</b> kommst du zurück.</li>
         </ol>
-        <p class="muted small">Ohne Kurzbefehl geht es auch über „In Dateien sichern“. Dann wählst du den Ordner jedes Mal selbst.</p>
+        <p class="muted small">Lieber ohne Kurzbefehl? Unter Mehr → „Beim Ablegen“ auf „Teilen-Menü“ umstellen und dort „In Dateien sichern“ wählen.</p>
       </section>`,
   };
 }

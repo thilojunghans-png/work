@@ -42,5 +42,6 @@ export const SETTINGS_DEFAULTS = {
   filter: 'dokument',
   quality: 'standard',
   autoDetect: true,
-  autoShare: true,
+  saveMode: 'shortcut', // shortcut | share | app
+  shortcutName: 'Scan ablegen',
 };

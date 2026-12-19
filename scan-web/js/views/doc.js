@@ -1,10 +1,11 @@
 // Detailansicht eines Dokuments: Seiten, Angaben, Text, Teilen und Ablegen in Dateien.
-import { esc, fmtDate, fmtDateTime, fmtSize, fmtEUR, viewUrl, toast, shareOrDownload } from '../util.js';
+import { esc, fmtDate, fmtDateTime, fmtSize, fmtEUR, viewUrl, toast } from '../util.js';
 import { icon } from '../icons.js';
 import { catById } from '../config.js';
 import { formDialog, openViewer } from '../ui.js';
-import { getDoc, getPdf, getPageImage, updateDoc, deleteDoc, setDocOcr, markSaved } from '../store.js';
+import { getDoc, getPdf, getPageImage, updateDoc, deleteDoc, setDocOcr } from '../store.js';
 import { fileName } from '../scan/classify.js';
+import { saveToIcloud } from '../icloud.js';
 import { kv, empty } from './common.js';
 import { runOcr, metaFields, readTags } from './scan.js';
 
@@ -27,7 +28,7 @@ export async function render(params) {
     html: `
       ${doc.savedAt
         ? `<div class="notice">${icon('cloud')}<span>In iCloud abgelegt am ${esc(fmtDateTime(doc.savedAt))}.</span></div>`
-        : `<div class="notice${isNew ? '' : ' warn'}">${icon(isNew ? 'check' : 'cloud')}<span>${isNew ? 'In der App gespeichert. ' : ''}Noch nicht in iCloud. Tippe auf <b>In iCloud ablegen</b> und wähle deinen Kurzbefehl <b>„In Ablage sichern“</b> (Einrichtung unter <a href="#/icloud">Mehr → iCloud-Ablage</a>).</span></div>`}
+        : `<div class="notice${isNew ? '' : ' warn'}">${icon(isNew ? 'check' : 'cloud')}<span>${isNew ? 'In der App gespeichert. ' : ''}Noch nicht in iCloud. Tippe auf <b>In iCloud ablegen</b>. Einrichtung unter <a href="#/icloud">Mehr → iCloud-Ablage</a>.</span></div>`}
       <div class="doc-actions">
         <button type="button" class="btn primary" data-action="share-pdf" data-id="${esc(doc.id)}">${icon('cloud')} In iCloud ablegen</button>
         <button type="button" class="btn" data-action="view-pdf" data-id="${esc(doc.id)}">${icon('eye')} PDF ansehen</button>
@@ -61,11 +62,10 @@ const currentId = () => new URLSearchParams(location.hash.split('?')[1] || '').g
 
 export const actions = {
   async 'share-pdf'(el) {
-    const doc = await getDoc(el.dataset.id);
-    const r = await shareOrDownload(await getPdf(doc), fileName(doc));
-    if (r !== 'shared') return false;
-    await markSaved(doc);
-    toast('Abgelegt');
+    const { result } = await saveToIcloud(() => getDoc(el.dataset.id));
+    if (result === 'shortcut') toast('Wird in iCloud abgelegt …');
+    else if (result === 'shared') toast('Abgelegt');
+    else return false;
   },
   async 'view-pdf'(el) {
     const doc = await getDoc(el.dataset.id);

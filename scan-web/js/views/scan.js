@@ -1,11 +1,12 @@
 // Scannen: Seiten aufnehmen, bearbeiten, sortieren und als Dokument ablegen.
-import { esc, toast, pickFiles, viewUrl, todayISO, shareOrDownload } from '../util.js';
+import { esc, toast, pickFiles, viewUrl, todayISO } from '../util.js';
 import { icon } from '../icons.js';
 import { CATEGORIES } from '../config.js';
 import { formDialog, progressDialog } from '../ui.js';
-import { draftPages, addPage, editDraftPage, removeDraftPage, moveDraftPage, clearDraft, getSettings, saveDraftAsDoc, pageImage, getPdf, markSaved } from '../store.js';
+import { draftPages, addPage, editDraftPage, removeDraftPage, moveDraftPage, clearDraft, getSettings, saveDraftAsDoc, pageImage } from '../store.js';
+import { saveToIcloud } from '../icloud.js';
 import { recognize } from '../scan/ocr.js';
-import { suggest, fileName } from '../scan/classify.js';
+import { suggest } from '../scan/classify.js';
 
 export async function render() {
   const pages = await draftPages();
@@ -156,29 +157,25 @@ export const actions = {
       toast('Der Scan bleibt erhalten.');
       return false;
     }
-    const doc = await saveDraftAsDoc(
-      {
-        title: vals.title,
-        category: vals.category,
-        date: vals.date,
-        sender: vals.sender,
-        amount: vals.amount == null || Number.isNaN(vals.amount) ? null : vals.amount,
-        tags: readTags(vals.tags),
-        note: vals.note,
-      },
-      ocr,
-    );
-    location.hash = `#/doc?id=${doc.id}&neu=1`;
-    // Direkt das Teilen-Menü öffnen (klappt, solange iOS den Tipp auf „Ablegen“ noch als Geste wertet).
-    if (settings.autoShare) {
-      const r = await shareOrDownload(await getPdf(doc), fileName(doc), { fallback: false });
-      if (r === 'shared') {
-        await markSaved(doc);
-        toast('In iCloud abgelegt');
-        return true;
-      }
+    const meta = {
+      title: vals.title,
+      category: vals.category,
+      date: vals.date,
+      sender: vals.sender,
+      amount: vals.amount == null || Number.isNaN(vals.amount) ? null : vals.amount,
+      tags: readTags(vals.tags),
+      note: vals.note,
+    };
+    if (settings.saveMode === 'app') {
+      const doc = await saveDraftAsDoc(meta, ocr);
+      location.hash = `#/doc?id=${doc.id}&neu=1`;
+      toast('In der App gespeichert');
+      return false;
     }
-    toast('In der App gespeichert');
+    // Noch im Tipp auf „Ablegen“: Zwischenablage beschreiben und Kurzbefehl starten.
+    const { doc, result } = await saveToIcloud(() => saveDraftAsDoc(meta, ocr), settings);
+    location.hash = `#/doc?id=${doc.id}&neu=1`;
+    toast(result === 'shortcut' ? 'Wird in iCloud abgelegt …' : result === 'shared' ? 'Abgelegt' : 'In der App gespeichert');
     return false;
   },
 };
