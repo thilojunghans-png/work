@@ -1,11 +1,11 @@
 // Scannen: Seiten aufnehmen, bearbeiten, sortieren und als Dokument ablegen.
-import { esc, toast, pickFiles, viewUrl, todayISO } from '../util.js';
+import { esc, toast, pickFiles, viewUrl, todayISO, shareOrDownload } from '../util.js';
 import { icon } from '../icons.js';
 import { CATEGORIES } from '../config.js';
 import { formDialog, progressDialog } from '../ui.js';
-import { draftPages, addPage, editDraftPage, removeDraftPage, moveDraftPage, clearDraft, getSettings, saveDraftAsDoc, pageImage } from '../store.js';
+import { draftPages, addPage, editDraftPage, removeDraftPage, moveDraftPage, clearDraft, getSettings, saveDraftAsDoc, pageImage, getPdf, markSaved } from '../store.js';
 import { recognize } from '../scan/ocr.js';
-import { suggest } from '../scan/classify.js';
+import { suggest, fileName } from '../scan/classify.js';
 
 export async function render() {
   const pages = await draftPages();
@@ -168,8 +168,17 @@ export const actions = {
       },
       ocr,
     );
-    toast('Als PDF abgelegt');
     location.hash = `#/doc?id=${doc.id}&neu=1`;
+    // Direkt das Teilen-Menü öffnen (klappt, solange iOS den Tipp auf „Ablegen“ noch als Geste wertet).
+    if (settings.autoShare) {
+      const r = await shareOrDownload(await getPdf(doc), fileName(doc), { fallback: false });
+      if (r === 'shared') {
+        await markSaved(doc);
+        toast('In iCloud abgelegt');
+        return true;
+      }
+    }
+    toast('In der App gespeichert');
     return false;
   },
 };

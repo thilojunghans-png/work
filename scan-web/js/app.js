@@ -12,6 +12,7 @@ const routes = {
   scan: scan.render,
   doc: doc.render,
   mehr: mehr.render,
+  icloud: mehr.renderIcloud,
 };
 
 const actions = { ...home.actions, ...scan.actions, ...doc.actions, ...mehr.actions };

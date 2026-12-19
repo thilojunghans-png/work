@@ -12,6 +12,7 @@ export async function render(params) {
   for (const d of docs) counts[d.category] = (counts[d.category] || 0) + 1;
   const shown = cat === 'alle' ? docs : docs.filter((d) => d.category === cat);
 
+  const unsaved = docs.filter((d) => !d.savedAt).length;
   const draftNotice = draft.length
     ? `<a class="notice tap" href="#/scan">${icon('scan')}<span>Angefangener Scan mit ${draft.length} ${draft.length === 1 ? 'Seite' : 'Seiten'}. Tippen zum Fortsetzen.</span></a>`
     : '';
@@ -38,7 +39,7 @@ export async function render(params) {
       <span class="doc-thumb">${thumb ? `<img src="${viewUrl(thumb)}" alt="" loading="lazy">` : icon('file')}</span>
       <span class="grow"><strong>${esc(d.title)}</strong>
         <small>${esc(fmtDate(d.date))} · ${esc(catById(d.category).label)}${d.amount != null ? ` · ${esc(fmtEUR(d.amount))}` : ''}</small>
-        <small class="muted">${d.pages.length} ${d.pages.length === 1 ? 'Seite' : 'Seiten'} · ${esc(fmtSize(d.size))}${d.ocr ? '' : ' · ohne Text'}</small>
+        <small class="muted">${d.pages.length} ${d.pages.length === 1 ? 'Seite' : 'Seiten'} · ${esc(fmtSize(d.size))}${d.ocr ? '' : ' · ohne Text'}${d.savedAt ? '' : ' · <span class="warn-text">nicht in iCloud</span>'}</small>
       </span>
       ${icon('right', 'chev')}
     </a></li>`);
@@ -48,6 +49,7 @@ export async function render(params) {
     title: 'Ablage',
     fab: { action: 'go-scan', icon: 'camera', label: 'Scannen' },
     html: `${draftNotice}
+      ${unsaved ? `<a class="notice warn" href="#/icloud">${icon('cloud')}<span>${unsaved} ${unsaved === 1 ? 'Dokument ist' : 'Dokumente sind'} noch nicht in iCloud abgelegt.</span></a>` : ''}
       <label class="search">${icon('search')}<input type="search" id="search" placeholder="Suchen (auch im Text der Dokumente)" autocomplete="off"></label>
       <div class="chips">${chipItems
         .map(([v, l]) => `<a class="chip${v === cat ? ' active' : ''}" href="#/home${v === 'alle' ? '' : `?cat=${v}`}">${esc(l)}</a>`)
